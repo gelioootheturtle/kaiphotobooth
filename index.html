@@ -63,7 +63,7 @@ button:disabled{opacity:.5}
 <div class="bar top"></div><div class="bar bot"></div>
 
 <section class="s on" id="s1">
-  <img class="logo" src="assets/baby_face.png" alt="Aeirryz Kai">
+  <img class="logo" src="baby_face.png" alt="Aeirryz Kai">
   <h1>Aeirryz Kai’s<br>Photo Booth</h1>
   <p class="sub">Christening & 1st Birthday 🏁</p>
   <button class="go" id="start" style="font-size:28px;padding:20px 40px">TAP TO START ▶</button>
@@ -126,7 +126,7 @@ $('csv').onclick=()=>{const csv='email,time,status\n'+logs().map(l=>[l.email,l.t
 $('start').onclick=()=>show('s2');
 
 /* ---------- frames (8 designs mo, may kanya-kanyang bilang ng photos) ---------- */
-fetch('assets/frames/frames.json').then(r=>r.json()).then(m=>{META=m;const box=$('frames');
+fetch('frames.json').then(r=>r.json()).then(m=>{META=m;const box=$('frames');
  m.forEach((f,i)=>{const d=document.createElement('div');d.className='fr';d.innerHTML=`<img src="${f.file}" alt="Frame ${i+1}"><span class="badge">${f.slots.length} PHOTO${f.slots.length>1?'S':''}</span>`;
   d.onclick=()=>{fi=i;shots=[];state='live';setView(0);$('tag').textContent='Ready? '+f.slots.length+' photo'+(f.slots.length>1?'s':'');show('s3');startCam()};box.appendChild(d)})})
  .catch(()=>{$('frames').textContent='Hindi ma-load ang frames. Siguraduhing nasa repo ang assets/frames.'});
@@ -135,7 +135,7 @@ $('back3').onclick=()=>{stopCam();show('s2')};
 
 /* ---------- camera + REAL flash (torch) ---------- */
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop())}stream=track=null;torchOK=false}
-function chip(){$('chip').textContent=torchOK?'⚡ Flash: LED ng camera (real flash)':'💡 Screen flash lang: hindi ma-control ng browser/device na ito ang LED. (Gumagana ang real flash sa Android Chrome, rear camera.)'}
+function chip(){$('chip').textContent=torchOK?'\u26a1 Flash: LED ng camera (real flash)':'\ud83d\udca1 Screen flash lang: hindi ma-control ng browser/device na ito ang LED. (Gumagana ang real flash sa Android Chrome, rear camera.)'}
 async function startCam(id){const e=$('e3');e.hidden=true;stopCam();
  try{const base={width:{ideal:1920},height:{ideal:1080}};
   stream=await navigator.mediaDevices.getUserMedia({video:id?{...base,deviceId:{exact:id}}:{...base,facingMode:{ideal:facing}},audio:false});
@@ -164,7 +164,7 @@ $('snap').onclick=async()=>{if(busy||!track||vid.readyState<2)return;busy=true;$
   for(let n=CFG.SHOT_COUNTDOWN||3;n>0;n--){$('cnt').textContent=n;beep(660,.12);await sleep(1000)}
   $('cnt').textContent='';const lit=await setTorch(true);if(!lit)flashScreen();beep(990,.25);
   await sleep(lit?450:120);const c=grab(j);setTorch(false);
-  shots.push(c);reviewC=c;state='review';$('cnt').textContent='✔';await sleep(CFG.REVIEW_MS||1600);$('cnt').textContent=''}
+  shots.push(c);reviewC=c;state='review';$('cnt').textContent='\u2714';await sleep(CFG.REVIEW_MS||1600);$('cnt').textContent=''}
  state='live';busy=false;$('ctl').hidden=false;finish()};
 
 async function finish(){stopCam();const fr=META[fi];
@@ -173,7 +173,7 @@ async function finish(){stopCam();const fr=META[fi];
  fr.slots.forEach((s,i)=>x.drawImage(shots[i],s[0],s[1],s[2],s[3])); // swak sa slot, walang stretch (pareho ang aspect ratio)
  x.drawImage(img,0,0);printData=c.toDataURL('image/jpeg',.93);
  $('res').src=printData;$('dl').href=printData;$('dl').download='kai-photobooth-'+Date.now()+'.jpg';
- $('send').disabled=false;$('send').textContent='📧 SEND TO EMAIL';setSt('');show('s4');armReset(CFG.RESET_AFTER||120)}
+ $('send').disabled=false;$('send').textContent='\ud83d\udce7 SEND TO EMAIL';setSt('');show('s4');armReset(CFG.RESET_AFTER||120)}
 $('retake').onclick=()=>{clearInterval(resetT);shots=[];setView(0);$('tag').textContent='Ready?';show('s3');startCam()};
 
 /* ---------- email (totoong attachment via Gmail/Apps Script) ---------- */
@@ -187,14 +187,14 @@ async function deliver(to){
  // Fallback (link lang, hindi attachment): Cloudinary + EmailJS
  if(!(CFG.CLOUDINARY_CLOUD&&CFG.CLOUDINARY_PRESET&&CFG.EMAILJS_PUBLIC_KEY&&CFG.EMAILJS_SERVICE_ID&&CFG.EMAILJS_TEMPLATE_ID))throw new Error('Walang email setup sa config.js (GAS_URL).');
  const fd=new FormData();fd.append('file',printData);fd.append('upload_preset',CFG.CLOUDINARY_PRESET);
- const up=await fetch(`https://api.cloudinary.com/v1_1/${CFG.CLOUDINARY_CLOUD}/image/upload`,{method:'POST',body:fd});if(!up.ok)throw new Error('Cloudinary: '+await errText(up));
+ const up=await fetch(https://api.cloudinary.com/v1_1/${CFG.CLOUDINARY_CLOUD}/image/upload,{method:'POST',body:fd});if(!up.ok)throw new Error('Cloudinary: '+await errText(up));
  const url=(await up.json()).secure_url;
  const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:CFG.EMAILJS_SERVICE_ID,template_id:CFG.EMAILJS_TEMPLATE_ID,user_id:CFG.EMAILJS_PUBLIC_KEY,template_params:{to_email:to,photo_url:url,event_name:CFG.EVENT_NAME}})});
  if(!r.ok)throw new Error('EmailJS: '+await errText(r))}
 $('send').onclick=async()=>{const to=$('email').value.trim();if(!/^\S+@\S+\.\S+$/.test(to)){setSt('Ilagay ang tamang email.','err');return}
- $('send').disabled=true;$('send').textContent='⏳ SENDING…';setSt('Sending… huwag munang isara.','wait');
- try{await deliver(to);setSt('✅ Na-send na sa '+to+'!','ok');$('send').textContent='✔ SENT';addLog(to,'sent');armReset(25)}
- catch(e){const m=e.message||String(e);setSt('⚠ Hindi na-send: '+m,'err');addLog(to,'failed: '+m);$('send').disabled=false;$('send').textContent='🔁 TRY AGAIN'}};
+ $('send').disabled=true;$('send').textContent='\u23f3 SENDING\u2026';setSt('Sending\u2026 huwag munang isara.','wait');
+ try{await deliver(to);setSt('\u2705 Na-send na sa '+to+'!','ok');$('send').textContent='\u2714 SENT';addLog(to,'sent');armReset(25)}
+ catch(e){const m=e.message||String(e);setSt('\u26a0 Hindi na-send: '+m,'err');addLog(to,'failed: '+m);$('send').disabled=false;$('send').textContent='\ud83d\udd01 TRY AGAIN'}};
 $('email').oninput=()=>armReset(CFG.RESET_AFTER||120);
 
 function armReset(sec){clearInterval(resetT);let t=sec;resetT=setInterval(()=>{if(--t<=0)reset()},1000)}
