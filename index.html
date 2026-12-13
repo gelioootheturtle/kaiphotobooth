@@ -135,7 +135,7 @@ $('back3').onclick=()=>{stopCam();show('s2')};
 
 /* ---------- camera + REAL flash (torch) ---------- */
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop())}stream=track=null;torchOK=false}
-function chip(){$('chip').textContent=torchOK?'⚡ Flash: LED ng camera (real flash)':'💡 Screen flash lang: hindi ma-control ng browser/device na ito ang LED. (Gumagana ang real flash sa Android Chrome, rear camera.)'}
+function chip(){$('chip').textContent=torchOK?'\u26a1 Flash: LED ng camera (real flash)':'\ud83d\udca1 Screen flash lang: hindi ma-control ng browser/device na ito ang LED. (Gumagana ang real flash sa Android Chrome, rear camera.)'}
 async function startCam(id){const e=$('e3');e.hidden=true;stopCam();
  try{const base={width:{ideal:1920},height:{ideal:1080}};
   stream=await navigator.mediaDevices.getUserMedia({video:id?{...base,deviceId:{exact:id}}:{...base,facingMode:{ideal:facing}},audio:false});
@@ -164,7 +164,7 @@ $('snap').onclick=async()=>{if(busy||!track||vid.readyState<2)return;busy=true;$
   for(let n=CFG.SHOT_COUNTDOWN||3;n>0;n--){$('cnt').textContent=n;beep(660,.12);await sleep(1000)}
   $('cnt').textContent='';const lit=await setTorch(true);if(!lit)flashScreen();beep(990,.25);
   await sleep(lit?450:120);const c=grab(j);setTorch(false);
-  shots.push(c);reviewC=c;state='review';$('cnt').textContent='✔';await sleep(CFG.REVIEW_MS||1600);$('cnt').textContent=''}
+  shots.push(c);reviewC=c;state='review';$('cnt').textContent='\u2714';await sleep(CFG.REVIEW_MS||1600);$('cnt').textContent=''}
  state='live';busy=false;$('ctl').hidden=false;finish()};
 
 async function finish(){stopCam();const fr=META[fi];
@@ -173,7 +173,7 @@ async function finish(){stopCam();const fr=META[fi];
  fr.slots.forEach((s,i)=>x.drawImage(shots[i],s[0],s[1],s[2],s[3])); // swak sa slot, walang stretch (pareho ang aspect ratio)
  x.drawImage(img,0,0);printData=c.toDataURL('image/jpeg',.93);
  $('res').src=printData;$('dl').href=printData;$('dl').download='kai-photobooth-'+Date.now()+'.jpg';
- $('send').disabled=false;$('send').textContent='📧 SEND TO EMAIL';setSt('');show('s4');armReset(CFG.RESET_AFTER||120)}
+ $('send').disabled=false;$('send').textContent='\ud83d\udce7 SEND TO EMAIL';setSt('');show('s4');armReset(CFG.RESET_AFTER||120)}
 $('retake').onclick=()=>{clearInterval(resetT);shots=[];setView(0);$('tag').textContent='Ready?';show('s3');startCam()};
 
 /* ---------- email (totoong attachment via Gmail/Apps Script) ---------- */
@@ -192,9 +192,9 @@ async function deliver(to){
  const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:CFG.EMAILJS_SERVICE_ID,template_id:CFG.EMAILJS_TEMPLATE_ID,user_id:CFG.EMAILJS_PUBLIC_KEY,template_params:{to_email:to,photo_url:url,event_name:CFG.EVENT_NAME}})});
  if(!r.ok)throw new Error('EmailJS: '+await errText(r))}
 $('send').onclick=async()=>{const to=$('email').value.trim();if(!/^\S+@\S+\.\S+$/.test(to)){setSt('Ilagay ang tamang email.','err');return}
- $('send').disabled=true;$('send').textContent='⏳ SENDING…';setSt('Sending… huwag munang isara.','wait');
- try{await deliver(to);setSt('✅ Na-send na sa '+to+'!','ok');$('send').textContent='✔ SENT';addLog(to,'sent');armReset(25)}
- catch(e){const m=e.message||String(e);setSt('⚠ Hindi na-send: '+m,'err');addLog(to,'failed: '+m);$('send').disabled=false;$('send').textContent='🔁 TRY AGAIN'}};
+ $('send').disabled=true;$('send').textContent='\u23f3 SENDING\u2026';setSt('Sending\u2026 huwag munang isara.','wait');
+ try{await deliver(to);setSt('\u2705 Na-send na sa '+to+'!','ok');$('send').textContent='\u2714 SENT';addLog(to,'sent');armReset(25)}
+ catch(e){const m=e.message||String(e);setSt('\u26a0 Hindi na-send: '+m,'err');addLog(to,'failed: '+m);$('send').disabled=false;$('send').textContent='\ud83d\udd01 TRY AGAIN'}};
 $('email').oninput=()=>armReset(CFG.RESET_AFTER||120);
 
 function armReset(sec){clearInterval(resetT);let t=sec;resetT=setInterval(()=>{if(--t<=0)reset()},1000)}
@@ -204,3 +204,6 @@ document.fonts&&document.fonts.load('40px Bungee');
 </script>
 </body>
 </html>
+Sent
+Compose
+Write to Gelo Peñarubia
